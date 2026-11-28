@@ -13,6 +13,11 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    network-tools = {
+      url = "path:./network";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -21,8 +26,12 @@
       nixpkgs,
       nix-darwin,
       home-manager,
+      network-tools,
       ...
     }:
+    let
+      systems = [ "aarch64-darwin" ];
+    in
     {
       darwinConfigurations."atheon" = nix-darwin.lib.darwinSystem {
         modules = [
@@ -38,5 +47,13 @@
           }
         ];
       };
+
+      apps = nixpkgs.lib.genAttrs systems (system: {
+        scan = network-tools.apps.${system}.scan;
+      });
+
+      devShells = nixpkgs.lib.genAttrs systems (system: {
+        network = network-tools.devShells.${system}.default;
+      });
     };
 }

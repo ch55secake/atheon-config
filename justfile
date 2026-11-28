@@ -34,3 +34,11 @@ status:
 # Garbage collect old Nix store paths
 gc:
     nix-collect-garbage -d
+
+# Open an on-demand shell with network tools
+network:
+    nix develop .#network
+
+# Scan the LAN (defaults to 192.168.1.0/24)
+scan cidr="192.168.1.0/24":
+    nix run .#scan -- {{cidr}}

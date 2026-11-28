@@ -20,6 +20,22 @@
         "type": "github"
       }
     },
+    "network-tools": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./network",
+        "type": "path"
+      },
+      "original": {
+        "path": "./network",
+        "type": "path"
+      },
+      "parent": []
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -59,6 +75,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "network-tools": "network-tools",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs"
       }
