@@ -111,6 +111,7 @@
       gb = "git branch";
 
       nr = "nix run";
+      netscan = "nix run ~/Projects/atheon-config#scan --";
       update = "cd ~/Projects/atheon-config && nix flake update && rebuild";
 
       reload = "exec zsh";
