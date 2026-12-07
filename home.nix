@@ -170,6 +170,7 @@
     "ghostty/config".source = ./config/ghostty/config;
     "aerospace/aerospace.toml".source = ./config/aerospace/aerospace.toml;
     "opencode/AGENTS.md".source = ./config/opencode/AGENTS.md;
+    "opencode/skills/decisions/SKILL.md".source = ./config/opencode/skills/decisions/SKILL.md;
     "opencode/skills/simplify/SKILL.md".source = ./config/opencode/skills/simplify/SKILL.md;
     "opencode/skills/swarm/SKILL.md".source = ./config/opencode/skills/swarm/SKILL.md;
     "helix/config.toml".source = ./config/helix/config.toml;
