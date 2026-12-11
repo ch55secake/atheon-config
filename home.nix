@@ -79,6 +79,28 @@ in
           TERM = "xterm-256color";
         };
       };
+
+      "aegis" = {
+        HostName = "aegis.local";
+        User = "oscar";
+        IdentityFile = "/Users/oscar/.ssh/mac-mini";
+        IdentitiesOnly = true;
+
+        SetEnv = {
+          TERM = "xterm-256color";
+        };
+      };
+
+      "aegis-ts" = {
+        HostName = "aegis.tail480d66.ts.net";
+        User = "oscar";
+        IdentityFile = "/Users/oscar/.ssh/mac-mini";
+        IdentitiesOnly = true;
+
+        SetEnv = {
+          TERM = "xterm-256color";
+        };
+      };
     };
   };
 
