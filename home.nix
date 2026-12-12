@@ -1,6 +1,7 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 let
+  nova = pkgs.callPackage ./nova.nix { };
   spock = pkgs.stdenvNoCC.mkDerivation {
     pname = "spock";
     version = "0.13.0";
@@ -27,14 +28,24 @@ in
     just
     go
     gopls
+    nova
     python3
     uv
     spock
   ];
 
+  # Bootstrap only: `nova builders` owns the mutable registry after first use.
+  home.activation.nova = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -e "$HOME/Library/Application Support/nova/config.toml" ]; then
+      run ${nova}/bin/nova builders add aegis
+    fi
+  '';
+
   home.file = {
     # Silence the macOS login message
     ".hushlogin".text = "";
+
+    ".codex/AGENTS.md".source = ./config/nova.md;
 
     # SSH keys trusted for Git signature verification
     ".config/git/allowed_signers".text = ''
@@ -85,6 +96,9 @@ in
         User = "oscar";
         IdentityFile = "/Users/oscar/.ssh/mac-mini";
         IdentitiesOnly = true;
+        ControlMaster = "auto";
+        ControlPath = "~/.ssh/ctl-%C";
+        ControlPersist = "15s";
 
         SetEnv = {
           TERM = "xterm-256color";
@@ -129,6 +143,7 @@ in
 
   programs.zsh = {
     enable = true;
+    envExtra = builtins.readFile ./config/nova.zsh;
 
     shellAliases = {
       rebuild = "sudo nix run github:nix-darwin/nix-darwin#darwin-rebuild -- switch --flake ~/Projects/atheon-config";
@@ -206,7 +221,8 @@ in
   xdg.configFile = {
     "ghostty/config".source = ./config/ghostty/config;
     "aerospace/aerospace.toml".source = ./config/aerospace/aerospace.toml;
-    "opencode/AGENTS.md".source = ./config/opencode/AGENTS.md;
+    "opencode/AGENTS.md".text =
+      builtins.readFile ./config/opencode/AGENTS.md + "\n" + builtins.readFile ./config/nova.md;
     "opencode/skills/api-design/SKILL.md".source = ./config/opencode/skills/api-design/SKILL.md;
     "opencode/skills/decisions/SKILL.md".source = ./config/opencode/skills/decisions/SKILL.md;
     "opencode/skills/simplify/SKILL.md".source = ./config/opencode/skills/simplify/SKILL.md;

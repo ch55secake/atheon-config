@@ -48,6 +48,10 @@
         ];
       };
 
+      packages = nixpkgs.lib.genAttrs systems (system: {
+        nova = nixpkgs.legacyPackages.${system}.callPackage ./nova.nix { };
+      });
+
       apps = nixpkgs.lib.genAttrs systems (system: {
         scan = network-tools.apps.${system}.scan;
       });

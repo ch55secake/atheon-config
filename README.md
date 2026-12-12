@@ -114,6 +114,27 @@ AeroSpace uses its official Homebrew tap.
 
 OpenCode is installed through its Homebrew tap.
 
+## Agent builds
+
+Home Manager installs [Nova](https://github.com/ch55secake/nova) and registers
+`aegis` as the default builder on first use. An existing Nova registry takes
+precedence. `nova doctor` checks the builder and `nova history` shows what ran.
+SSH connections to `aegis` are reused for 15 seconds after the last command.
+
+Opt a Git worktree in with a `nova.toml` at its root. OpenCode and Codex get
+the same [build instructions](config/nova.md). In their non-interactive Zsh
+sessions, [the shell](config/nova.zsh) routes these commands through Nova:
+
+* `make app`, `make build`, `make cli`, `make check`, `make lint`, `make test`
+* `cargo build`, `cargo check`, `cargo clippy`, `cargo test`
+* `go build`, `go test`
+
+This includes those commands under `nix develop -c` or `--command`. A failed
+remote build returns its status without a local retry. Use `nova` explicitly
+for other forms. The routing is a guard against accidental local builds:
+absolute executable paths, scripts and other shells can bypass it. Interactive
+terminals run commands normally.
+
 ## macOS configuration
 
 macOS preferences are managed through nix-darwin where possible.
