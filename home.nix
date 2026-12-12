@@ -2,6 +2,18 @@
 
 let
   nova = pkgs.callPackage ./nova.nix { };
+  novaTools = pkgs.runCommandLocal "nova-agent-tools" { } ''
+    mkdir -p "$out/bin"
+    install -m755 ${./config/nova.zsh} "$out/route"
+    for tool in \
+      make gmake just task nix spock \
+      go golangci-lint staticcheck cargo rustup \
+      swift xcodebuild cmake ctest ninja \
+      npm npx pnpm yarn bun bunx tsc eslint jest vitest next vite \
+      python python3 uv poetry pytest ruff mypy; do
+      ln -s ../route "$out/bin/$tool"
+    done
+  '';
   spock = pkgs.stdenvNoCC.mkDerivation {
     pname = "spock";
     version = "0.13.0";
@@ -155,7 +167,24 @@ in
 
   programs.zsh = {
     enable = true;
-    envExtra = builtins.readFile ./config/nova.zsh;
+    envExtra = ''
+      # Child shells and scripts inherit the agent's tool lookup path.
+      if [[ ! -o interactive && -n ''${ZSH_EXECUTION_STRING-} &&
+            ( -n ''${OPENCODE_SESSION_ID-} || -n ''${CODEX_THREAD_ID-} ) ]]; then
+        _nova_agent_path() {
+          local dir=''${PWD:A} bin=${novaTools}/bin
+          path=("''${(@)path:#$bin}")
+          while [[ $dir != / && ! -e $dir/.git ]]; do dir=''${dir:h}; done
+          if [[ -f $dir/nova.toml && -e $dir/.git ]]; then
+            path=("$bin" "''${path[@]}")
+          fi
+        }
+        chpwd_functions+=(_nova_agent_path)
+        _nova_agent_path
+      elif [[ -o interactive ]]; then
+        path=("''${(@)path:#${novaTools}/bin}")
+      fi
+    '';
 
     shellAliases = {
       rebuild = "sudo nix run github:nix-darwin/nix-darwin#darwin-rebuild -- switch --flake ~/Projects/atheon-config";

@@ -142,18 +142,25 @@ memory. Run `nova builders deploy aegis` to see the current limit, or
 `nova builders set aegis --max-jobs auto` to replace an older fixed limit.
 
 Opt a Git worktree in with a `nova.toml` at its root. OpenCode and Codex get
-the same [build instructions](config/nova.md). In their non-interactive Zsh
-sessions, [the shell](config/nova.zsh) routes these commands through Nova:
+the same [instructions](config/nova.md) to send builds, checks, lint, tests
+and benchmarks through Nova, including project-specific scripts.
 
-* `make app`, `make build`, `make cli`, `make check`, `make lint`, `make test`
-* `cargo build`, `cargo check`, `cargo clippy`, `cargo test`
-* `go build`, `go test`
+Their non-interactive Zsh command shells also put [Nova wrappers](config/nova.zsh)
+on `PATH` in opted-in worktrees. That covers commands launched via `env`,
+`command`, and shell scripts that inherit the path. For example:
 
-This includes those commands under `nix develop -c` or `--command`. A failed
-remote build returns its status without a local retry. Use `nova` explicitly
-for other forms. The routing is a guard against accidental local builds:
-absolute executable paths, scripts and other shells can bypass it. Interactive
-terminals run commands normally.
+* Make, Just and Task targets such as `make -j4 test-race` and `just build-cli`
+* Go and Rust commands such as `go vet ./...` and `cargo +stable clippy`
+* JavaScript and Python tools such as `pnpm --filter web run build`,
+  `npm run test:unit`, `uv run pytest` and `python3 -m unittest`
+* Swift, Xcode, CMake and Nix builds, including `nix develop -c make check`
+  and `nix flake check` (use `--no-build` for local evaluation)
+
+Nova receives the outer command and its arguments intact. A failure returns
+directly to the agent without a local retry. Interactive terminals, editing
+commands such as `cargo fmt` and `ruff check --fix`, dependency installs and
+watch modes stay local. Use `nova run -- ./scripts/verify.sh` explicitly for
+custom entry points, absolute tool paths or scripts that replace `PATH`.
 
 ## macOS configuration
 

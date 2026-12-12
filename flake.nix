@@ -52,6 +52,29 @@
         nova = nixpkgs.legacyPackages.${system}.callPackage ./nova.nix { };
       });
 
+      checks = nixpkgs.lib.genAttrs systems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          shell = self.darwinConfigurations.atheon.config.home-manager.users.oscar.programs.zsh;
+        in
+        {
+          nova-routing =
+            pkgs.runCommandLocal "nova-routing"
+              {
+                nativeBuildInputs = [
+                  pkgs.gitMinimal
+                  pkgs.zsh
+                ];
+              }
+              ''
+                ln -s ${pkgs.writeText "zshenv" shell.envExtra} .zshenv
+                zsh -f ${./tests/nova.zsh}
+                touch "$out"
+              '';
+        }
+      );
+
       apps = nixpkgs.lib.genAttrs systems (system: {
         scan = network-tools.apps.${system}.scan;
       });

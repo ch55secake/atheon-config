@@ -1,0 +1,53 @@
+# Exercise the generated shell and real PATH wrappers without SSH or a builder.
+set -eu
+cd "$NIX_BUILD_TOP"
+# Prevent nix-darwin's /etc/zshenv from replacing the test PATH.
+export __NIX_DARWIN_SET_ENVIRONMENT_DONE=1 ZDOTDIR=$PWD
+unset OPENCODE_SESSION_ID CODEX_THREAD_ID
+git init -q repo
+mkdir bin "repo/sub dir"
+cat > bin/probe <<'EOF'
+#!/bin/zsh -f
+print -rl -- "$PWD" "${0:t}" "$@"
+if [[ ${0:t} == nova ]]; then exit 42; fi
+EOF
+chmod +x bin/probe
+for tool in nova make cargo go nix npm uv; do ln -s probe "bin/$tool"; done
+path=("$PWD/bin" "${path[@]}")
+
+expect() {
+  local route=$1 code=0 expected=0 output
+  shift
+  local -a args=("$@")
+  if [[ $route == remote ]]; then
+    args=(nova run -- "$@")
+    expected=42
+  fi
+  # env bypasses shell functions. A failed remote command must not run twice.
+  output=$(zsh -c 'env "$@"' -- "$@") || code=$?
+  if [[ $code != $expected || $output != "$(print -rl -- "$PWD" "${args[@]}")" ]]; then
+    print -u2 -- "Expected $route: $*; got exit $code and: $output"
+    exit 1
+  fi
+}
+
+cd "repo/sub dir"
+export OPENCODE_SESSION_ID=test
+expect local go test ./...
+touch ../nova.toml
+expect remote make -j4 test-race
+expect remote go -C src vet ./...
+expect remote cargo +stable test -- 'two words' '' '$USER'
+expect remote nix develop .#ci -c make check
+expect remote nix flake check
+expect local nix flake check --no-build
+expect local cargo fmt
+expect local make previews
+unset OPENCODE_SESSION_ID
+expect local make check
+export CODEX_THREAD_ID=test
+expect remote npm --prefix web run test:unit
+expect remote uv run python -m pytest
+expect local npm ci
+expect local npm run test -- --watch
+expect local uv run ruff check --fix
