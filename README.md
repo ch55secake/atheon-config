@@ -121,6 +121,11 @@ Home Manager installs [Nova](https://github.com/ch55secake/nova) and registers
 precedence. `nova doctor` checks the builder and `nova history` shows what ran.
 SSH connections to `aegis` are reused for 15 seconds after the last command.
 
+Nova runs overlapping builds in separate workspaces, even from the same
+checkout. New registrations size concurrency from the builder's CPU and
+memory. Run `nova builders deploy aegis` to see the current limit, or
+`nova builders set aegis --max-jobs auto` to replace an older fixed limit.
+
 Opt a Git worktree in with a `nova.toml` at its root. OpenCode and Codex get
 the same [build instructions](config/nova.md). In their non-interactive Zsh
 sessions, [the shell](config/nova.zsh) routes these commands through Nova:
