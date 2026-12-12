@@ -1,6 +1,19 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 let
+  nova = pkgs.callPackage ./nova.nix { };
+  novaTools = pkgs.runCommandLocal "nova-agent-tools" { } ''
+    mkdir -p "$out/bin"
+    install -m755 ${./config/nova.zsh} "$out/route"
+    for tool in \
+      make gmake just task nix spock \
+      go golangci-lint staticcheck cargo rustup \
+      swift xcodebuild cmake ctest ninja \
+      npm npx pnpm yarn bun bunx tsc eslint jest vitest next vite \
+      python python3 uv poetry pytest ruff mypy; do
+      ln -s ../route "$out/bin/$tool"
+    done
+  '';
   spock = pkgs.stdenvNoCC.mkDerivation {
     pname = "spock";
     version = "0.13.0";
@@ -27,14 +40,26 @@ in
     just
     go
     gopls
+    nova
     python3
     uv
     spock
   ];
 
+  # Bootstrap only: `nova builders` owns the mutable registry after first use.
+  home.activation.nova = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -e "$HOME/Library/Application Support/nova/config.toml" ]; then
+      run ${nova}/bin/nova builders add aegis
+      run ${nova}/bin/nova builders add rake --fallback aegis
+      run ${nova}/bin/nova builders set aegis --fallback rake
+    fi
+  '';
+
   home.file = {
     # Silence the macOS login message
     ".hushlogin".text = "";
+
+    ".codex/AGENTS.md".source = ./config/nova.md;
 
     # SSH keys trusted for Git signature verification
     ".config/git/allowed_signers".text = ''
@@ -85,10 +110,23 @@ in
         User = "oscar";
         IdentityFile = "/Users/oscar/.ssh/mac-mini";
         IdentitiesOnly = true;
+        ControlMaster = "auto";
+        ControlPath = "~/.ssh/ctl-%C";
+        ControlPersist = "15s";
 
         SetEnv = {
           TERM = "xterm-256color";
         };
+      };
+
+      "rake" = {
+        HostName = "192.168.1.110";
+        User = "ansible";
+        IdentityFile = "/Users/oscar/.ssh/rake-ansible";
+        IdentitiesOnly = true;
+        ControlMaster = "auto";
+        ControlPath = "~/.ssh/ctl-%C";
+        ControlPersist = "15s";
       };
 
       "aegis-ts" = {
@@ -129,6 +167,24 @@ in
 
   programs.zsh = {
     enable = true;
+    envExtra = ''
+      # Child shells and scripts inherit the agent's tool lookup path.
+      if [[ ! -o interactive && -n ''${ZSH_EXECUTION_STRING-} &&
+            ( -n ''${OPENCODE_SESSION_ID-} || -n ''${CODEX_THREAD_ID-} ) ]]; then
+        _nova_agent_path() {
+          local dir=''${PWD:A} bin=${novaTools}/bin
+          path=("''${(@)path:#$bin}")
+          while [[ $dir != / && ! -e $dir/.git ]]; do dir=''${dir:h}; done
+          if [[ -f $dir/nova.toml && -e $dir/.git ]]; then
+            path=("$bin" "''${path[@]}")
+          fi
+        }
+        chpwd_functions+=(_nova_agent_path)
+        _nova_agent_path
+      elif [[ -o interactive ]]; then
+        path=("''${(@)path:#${novaTools}/bin}")
+      fi
+    '';
 
     shellAliases = {
       rebuild = "sudo nix run github:nix-darwin/nix-darwin#darwin-rebuild -- switch --flake ~/Projects/atheon-config";
@@ -206,7 +262,8 @@ in
   xdg.configFile = {
     "ghostty/config".source = ./config/ghostty/config;
     "aerospace/aerospace.toml".source = ./config/aerospace/aerospace.toml;
-    "opencode/AGENTS.md".source = ./config/opencode/AGENTS.md;
+    "opencode/AGENTS.md".text =
+      builtins.readFile ./config/opencode/AGENTS.md + "\n" + builtins.readFile ./config/nova.md;
     "opencode/skills/api-design/SKILL.md".source = ./config/opencode/skills/api-design/SKILL.md;
     "opencode/skills/decisions/SKILL.md".source = ./config/opencode/skills/decisions/SKILL.md;
     "opencode/skills/simplify/SKILL.md".source = ./config/opencode/skills/simplify/SKILL.md;

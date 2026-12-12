@@ -114,6 +114,54 @@ AeroSpace uses its official Homebrew tap.
 
 OpenCode is installed through its Homebrew tap.
 
+## Agent builds
+
+Home Manager installs [Nova](https://github.com/ch55secake/nova) and registers
+`aegis` (the default) and `rake` as each other's fallback on first use. An
+existing Nova registry takes precedence. `nova doctor -b rake` checks Rake
+and `nova history` shows where commands ran. Both SSH aliases reuse connections
+for 15 seconds after the last command.
+
+If the preferred builder is full, Nova immediately requests a slot on the
+other one too. The first available builder runs the command. For example,
+`nova --prefer rake go test ./...` tries Rake first, then Aegis. Pin a job
+with `nova -b aegis` or `nova -b rake` for OS-specific commands. Builds
+that retrieve artifacts stay on the selected builder.
+
+To enable both directions on an existing installation, register Rake with
+`nova builders add rake` if needed, then run:
+
+```sh
+nova builders set aegis --fallback rake
+nova builders set rake --fallback aegis
+```
+
+Nova runs overlapping builds in separate workspaces, even from the same
+checkout. New registrations size concurrency from the builder's CPU and
+memory. Run `nova builders deploy aegis` to see the current limit, or
+`nova builders set aegis --max-jobs auto` to replace an older fixed limit.
+
+Opt a Git worktree in with a `nova.toml` at its root. OpenCode and Codex get
+the same [instructions](config/nova.md) to send builds, checks, lint, tests
+and benchmarks through Nova, including project-specific scripts.
+
+Their non-interactive Zsh command shells also put [Nova wrappers](config/nova.zsh)
+on `PATH` in opted-in worktrees. That covers commands launched via `env`,
+`command`, and shell scripts that inherit the path. For example:
+
+* Make, Just and Task targets such as `make -j4 test-race` and `just build-cli`
+* Go and Rust commands such as `go vet ./...` and `cargo +stable clippy`
+* JavaScript and Python tools such as `pnpm --filter web run build`,
+  `npm run test:unit`, `uv run pytest` and `python3 -m unittest`
+* Swift, Xcode, CMake and Nix builds, including `nix develop -c make check`
+  and `nix flake check` (use `--no-build` for local evaluation)
+
+Nova receives the outer command and its arguments intact. A failure returns
+directly to the agent without a local retry. Interactive terminals, editing
+commands such as `cargo fmt` and `ruff check --fix`, dependency installs and
+watch modes stay local. Use `nova run -- ./scripts/verify.sh` explicitly for
+custom entry points, absolute tool paths or scripts that replace `PATH`.
+
 ## macOS configuration
 
 macOS preferences are managed through nix-darwin where possible.
