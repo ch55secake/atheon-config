@@ -69,6 +69,7 @@
 
     casks = [
       "concerta"
+      "ch55secake/tap/helios"
       "vela"
       "ghostty"
       "pycharm"
