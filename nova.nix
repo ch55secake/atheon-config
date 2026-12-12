@@ -1,17 +1,18 @@
 { buildGoModule, fetchFromGitHub }:
 
 let
-  rev = "5c6fdac72b2e613a075bd055cbe24868082112bf";
+  rev = "7cb3550d5c97b5b28f1ae3d15bd963c0f5eee490";
+  version = "1.0.4";
 in
 buildGoModule {
   pname = "nova";
-  version = "unstable-2026-12-12";
+  inherit version;
 
   src = fetchFromGitHub {
     owner = "ch55secake";
     repo = "nova";
     inherit rev;
-    hash = "sha256-1FPs26zm2spD0MH1WWWjXUFYNg5XlNxrIrtJBbtn+LQ=";
+    hash = "sha256-CKtFAOj1D0nOVY8U18xI1cJZk+Gb2GnIHAKL9T8FmZU=";
   };
   vendorHash = "sha256-jbqR91anHE7ts3w1hKgz3FmZfJAoK2z+0/hrMazN66U=";
 
@@ -22,6 +23,6 @@ buildGoModule {
   ldflags = [
     "-s"
     "-w"
-    "-X main.version=${builtins.substring 0 7 rev}"
+    "-X main.version=${version}"
   ];
 }
