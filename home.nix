@@ -38,7 +38,7 @@ in
   home.activation.nova = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -e "$HOME/Library/Application Support/nova/config.toml" ]; then
       run ${nova}/bin/nova builders add aegis
-      run ${nova}/bin/nova builders add rake
+      run ${nova}/bin/nova builders add rake --fallback aegis
       run ${nova}/bin/nova builders set aegis --fallback rake
     fi
   '';

@@ -117,16 +117,24 @@ OpenCode is installed through its Homebrew tap.
 ## Agent builds
 
 Home Manager installs [Nova](https://github.com/ch55secake/nova) and registers
-`aegis` as the default builder with `rake` as its fallback on first use. An
+`aegis` (the default) and `rake` as each other's fallback on first use. An
 existing Nova registry takes precedence. `nova doctor -b rake` checks Rake
 and `nova history` shows where commands ran. Both SSH aliases reuse connections
 for 15 seconds after the last command.
 
-When Aegis is full, Nova also waits for a slot on Rake. The first available
-builder runs the command. Use `nova -b aegis` for macOS-specific commands.
-Builds that retrieve artifacts stay on the selected builder. To enable
-overflow on an existing installation, run `nova builders add rake` if needed,
-then `nova builders set aegis --fallback rake`.
+If the preferred builder is full, Nova immediately requests a slot on the
+other one too. The first available builder runs the command. For example,
+`nova --prefer rake go test ./...` tries Rake first, then Aegis. Pin a job
+with `nova -b aegis` or `nova -b rake` for OS-specific commands. Builds
+that retrieve artifacts stay on the selected builder.
+
+To enable both directions on an existing installation, register Rake with
+`nova builders add rake` if needed, then run:
+
+```sh
+nova builders set aegis --fallback rake
+nova builders set rake --fallback aegis
+```
 
 Nova runs overlapping builds in separate workspaces, even from the same
 checkout. New registrations size concurrency from the builder's CPU and
