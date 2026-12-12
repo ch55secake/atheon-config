@@ -38,6 +38,8 @@ in
   home.activation.nova = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -e "$HOME/Library/Application Support/nova/config.toml" ]; then
       run ${nova}/bin/nova builders add aegis
+      run ${nova}/bin/nova builders add rake
+      run ${nova}/bin/nova builders set aegis --fallback rake
     fi
   '';
 
@@ -103,6 +105,16 @@ in
         SetEnv = {
           TERM = "xterm-256color";
         };
+      };
+
+      "rake" = {
+        HostName = "192.168.1.110";
+        User = "ansible";
+        IdentityFile = "/Users/oscar/.ssh/rake-ansible";
+        IdentitiesOnly = true;
+        ControlMaster = "auto";
+        ControlPath = "~/.ssh/ctl-%C";
+        ControlPersist = "15s";
       };
 
       "aegis-ts" = {
