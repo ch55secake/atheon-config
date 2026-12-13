@@ -19,7 +19,10 @@ expect() {
   local route=$1 code=0 expected=0 output
   shift
   local -a args=("$@")
-  if [[ $route == remote ]]; then
+  if [[ $route == compact ]]; then
+    args=(nova run --compact -- "$@")
+    expected=42
+  elif [[ $route == remote ]]; then
     args=(nova run -- "$@")
     expected=42
   fi
@@ -37,8 +40,17 @@ expect local go test ./...
 touch ../nova.toml
 expect remote make -j4 test-race
 expect remote go -C src vet ./...
-expect remote cargo +stable test -- 'two words' '' '$USER'
-expect remote nix develop .#ci -c make check
+expect compact cargo +stable test -- 'two words' '' '$USER'
+expect compact nix develop .#ci -c make check
+expect compact make -j4 build
+expect compact cargo nextest run
+expect remote cargo test --message-format=json
+expect remote cargo check --message-format json
+expect remote cargo test -- --list
+expect remote cargo test -- --nocapture
+expect remote cargo fmt --all -- --check
+expect remote nix develop -c cargo test -- --format json
+expect remote go test -json ./...
 expect remote nix flake check
 expect local nix flake check --no-build
 expect local cargo fmt
@@ -46,6 +58,8 @@ expect local make previews
 unset OPENCODE_SESSION_ID
 expect local make check
 export CODEX_THREAD_ID=test
+expect compact nix develop -c cargo clippy --all-targets -- -D warnings
+expect remote cargo build -vv
 expect remote npm --prefix web run test:unit
 expect remote uv run python -m pytest
 expect local npm ci

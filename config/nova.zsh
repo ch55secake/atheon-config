@@ -3,6 +3,7 @@
 # running either Nova or a local tool so neither can invoke itself.
 tool=${0:t}
 path=("${(@)path:#${0:h}}")
+typeset -a output_flags
 
 # Match whole words in project task names: ui-build, test:unit, check_all.
 build_task() {
@@ -79,6 +80,9 @@ build_command() {
       for arg; do
         [[ $arg == (install|uninstall|deploy|publish|fmt|format|dev|previews) ]] && return 1
       done
+      if [[ $cmd == (make|gmake) && $1 == (app|build|check|cli|lint|test) ]]; then
+        output_flags=(--compact)
+      fi
       [[ $cmd == ninja ]] && return 0
       [[ ( $# == 0 && $default_goal == 1 ) || $1 == (all|app|cli|docs|workers|specs|structure) ]] ||
         build_task "$1" ;;
@@ -95,6 +99,9 @@ build_command() {
       [[ $1 == (build|test|vet) || ( $1 == tool && $2 == (vet|staticcheck|golangci-lint) ) ||
          ( $1 == run && $2 == */golangci-lint(@*|) && $3 == run ) ]] ;;
     cargo)
+      if [[ $1 == (b|build|c|check|t|test|clippy) || ( $1 == nextest && $2 == run ) ]]; then
+        output_flags=(--compact)
+      fi
       [[ $1 == (b|build|c|check|t|test|bench|clippy|doc|rustc|rustdoc|audit|deny|llvm-cov|tarpaulin) ||
          ( $1 == nextest && $2 == run ) || ( $1 == fmt && ${@[(Ie)--check]} -gt 0 ) ]] ;;
     rustup) [[ $1 == run ]] && build_command "${@:3}" ;;
@@ -132,7 +139,17 @@ build_command() {
 if [[ -n ${OPENCODE_SESSION_ID-} || -n ${CODEX_THREAD_ID-} ]] &&
    build_command "$tool" "$@" &&
    root=$(git rev-parse --show-toplevel 2>/dev/null) && [[ -f $root/nova.toml ]]; then
-  exec nova run -- "$tool" "$@"
+  # Keep structured data, test discovery and explicitly verbose output intact.
+  # Inspect the whole invocation, including arguments after Cargo's --.
+  for arg; do
+    case $arg in
+      -json|--json*|--message-format*|--format*|--output-format*|--reporter*|\
+      --list|--nocapture|--no-capture|--show-output|--verbose|-v|-vv|-vvv)
+        output_flags=()
+        break ;;
+    esac
+  done
+  exec nova run "${output_flags[@]}" -- "$tool" "$@"
 else
   exec "$tool" "$@"
 fi
