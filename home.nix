@@ -2,6 +2,9 @@
 
 let
   nova = pkgs.callPackage ./nova.nix { };
+  novaBoat = pkgs.writeShellScript "nova-boat" ''
+    exec ${pkgs.python3}/bin/python3 ${./config/nova-boat.py} "$@"
+  '';
   novaTools = pkgs.runCommandLocal "nova-agent-tools" { } ''
     mkdir -p "$out/bin"
     install -m755 ${./config/nova.zsh} "$out/route"
@@ -61,6 +64,11 @@ in
 
       [routes]
       aegis = ["aegis-ts"]
+      rake = ["rake-via-aegis"]
+
+      [providers.boat]
+      create = ["${novaBoat}", "create"]
+      destroy = ["${novaBoat}", "destroy"]
     '';
     # Silence the macOS login message
     ".hushlogin".text = "";
@@ -76,6 +84,7 @@ in
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
+    includes = [ "~/.ssh/nova-boat/*/config" ];
 
     settings = {
       "*" = {
@@ -137,6 +146,7 @@ in
 
       "aegis-ts" = {
         HostName = "aegis.tail480d66.ts.net";
+        HostKeyAlias = "aegis.local";
         User = "oscar";
         IdentityFile = "/Users/oscar/.ssh/mac-mini";
         IdentitiesOnly = true;
@@ -147,6 +157,17 @@ in
         SetEnv = {
           TERM = "xterm-256color";
         };
+      };
+
+      "rake-via-aegis" = {
+        HostName = "192.168.1.110";
+        ProxyJump = "aegis-ts";
+        User = "ansible";
+        IdentityFile = "/Users/oscar/.ssh/rake-ansible";
+        IdentitiesOnly = true;
+        ControlMaster = "auto";
+        ControlPath = "~/.ssh/jump-%C";
+        ControlPersist = "15s";
       };
     };
   };

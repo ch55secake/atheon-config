@@ -142,9 +142,34 @@ memory. Run `nova builders deploy aegis` to see the current limit, or
 `nova builders set aegis --max-jobs auto` to replace an older fixed limit.
 
 Home Manager owns `~/Library/Application Support/nova/policy.toml` separately
-from the mutable registry. It excludes GT3RS and adds `aegis-ts` as a second
-SSH route to Aegis. Connect Tailscale before working away from home. These
-settings require a policy-aware Nova release; 1.0.10 ignores this file.
+from the mutable registry. It excludes GT3RS. Connect Tailscale before working
+away from home. Nova tries the LAN first, then `aegis-ts` for Aegis and
+`rake-via-aegis` for Rake. The latter uses Aegis as an SSH jump host, so
+both travel routes require Aegis online. The same host keys are checked on
+both paths. `nova builders show NAME` lists alternate routes.
+
+### Temporary Boat builds
+
+Sign in with `~/.ascii/bin/boat` and explicitly request a Linux sandbox:
+
+```sh
+nova run --provision boat -- go test ./...
+nova run --provision boat -- cargo test --locked
+```
+
+Each invocation uses Boat account time and sends the usual Nova source
+inventory and Git history to the sandbox. There is no automatic cloud fallback.
+The [provider](config/nova-boat.py) uses the default machine with stored
+environment credentials, monitoring and snapshots disabled. It needs outbound
+IPv4 access to `api.ipify.org` to restrict inbound connections to this client's
+address. It uses a per-lease SSH key, pins the host key through Boat's API and
+removes the sandbox and local key directory after the command.
+
+If the client is killed, the VM has a one-hour lifetime. Use `boat list` to
+identify the `nova-…` lease and `boat delete --label nova-lease=LEASE_ID --yes`
+to clean it up early. Remove the matching `~/.ssh/nova-boat/LEASE_ID` directory.
+
+### Agent routing
 
 Opt a Git worktree in with a `nova.toml` at its root. OpenCode and Codex get
 the same [instructions](config/nova.md) to send builds, checks, lint, tests
