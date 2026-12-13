@@ -17,7 +17,6 @@ in
 
   security.pki.certificateFiles = [ whitleyCA ];
 
-  # Browsers use the macOS trust store independently of the OpenSSL bundle.
   system.activationScripts.postActivation.text = lib.mkAfter ''
     if [[ ! -v DRY_RUN ]]; then
       keychain=/Library/Keychains/System.keychain
