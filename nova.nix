@@ -1,8 +1,8 @@
 { buildGoModule, fetchFromGitHub }:
 
 let
-  rev = "7cb3550d5c97b5b28f1ae3d15bd963c0f5eee490";
-  version = "1.0.4";
+  rev = "065aef566a55f64ad210848813f24ce4d5b2ffd4";
+  version = "1.0.10";
 in
 buildGoModule {
   pname = "nova";
@@ -12,9 +12,9 @@ buildGoModule {
     owner = "ch55secake";
     repo = "nova";
     inherit rev;
-    hash = "sha256-CKtFAOj1D0nOVY8U18xI1cJZk+Gb2GnIHAKL9T8FmZU=";
+    hash = "sha256-+rWa+hVYYJKzMjsdg+rAQCKfIsrATzndGnKQP6UGnDI=";
   };
-  vendorHash = "sha256-jbqR91anHE7ts3w1hKgz3FmZfJAoK2z+0/hrMazN66U=";
+  vendorHash = "sha256-Z65Db6LyBBD0KF/7tO0HY3G68yxjIJKFlwsptNj06hg=";
 
   # The CLI embeds both workers at compile time.
   postConfigure = "make workers";
