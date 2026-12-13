@@ -156,6 +156,10 @@ on `PATH` in opted-in worktrees. That covers commands launched via `env`,
 * Swift, Xcode, CMake and Nix builds, including `nix develop -c make check`
   and `nix flake check` (use `--no-build` for local evaluation)
 
+Agents leave builder selection to Nova unless you explicitly request a
+builder or OS. This lets queued commands use the first available compatible
+builder. Artifact retrieval still follows Nova's builder rules.
+
 The wrappers request compact output for ordinary Cargo builds, checks, tests
 and Clippy, and common Make targets such as `check` and `build`, including
 inside `nix develop`. They preserve explicit JSON, test listings and verbose
