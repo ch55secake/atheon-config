@@ -1,5 +1,8 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
+let
+  whitleyCA = ./certificates/whitley-ca.crt;
+in
 {
   nix.enable = false;
 
@@ -11,6 +14,18 @@
   };
 
   system.primaryUser = "oscar";
+
+  security.pki.certificateFiles = [ whitleyCA ];
+
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    if [[ ! -v DRY_RUN ]]; then
+      keychain=/Library/Keychains/System.keychain
+      fingerprint=$(/usr/bin/openssl x509 -in ${whitleyCA} -noout -sha256 -fingerprint | cut -d= -f2 | tr -d :)
+      if ! /usr/bin/security find-certificate -a -Z "$keychain" | grep -Fx "SHA-256 hash: $fingerprint" >/dev/null; then
+        /usr/bin/security add-trusted-cert -d -r trustRoot -p ssl -k "$keychain" ${whitleyCA}
+      fi
+    fi
+  '';
 
   system.keyboard = {
     enableKeyMapping = true;
