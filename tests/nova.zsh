@@ -12,7 +12,7 @@ print -rl -- "$PWD" "${0:t}" "$@"
 if [[ ${0:t} == nova ]]; then exit 42; fi
 EOF
 chmod +x bin/probe
-for tool in nova make cargo go nix npm uv; do ln -s probe "bin/$tool"; done
+for tool in nova make cargo rustc rustup go nix npm uv; do ln -s probe "bin/$tool"; done
 path=("$PWD/bin" "${path[@]}")
 
 expect() {
@@ -24,6 +24,9 @@ expect() {
     expected=42
   elif [[ $route == remote ]]; then
     args=(nova run -- "$@")
+    expected=42
+  elif [[ $route == artifact:* ]]; then
+    args=(nova run --artifact "${route#artifact:}" -- "$@")
     expected=42
   fi
   # env bypasses shell functions. A failed remote command must not run twice.
@@ -49,6 +52,21 @@ expect remote cargo check --message-format json
 expect remote cargo test -- --list
 expect remote cargo test -- --nocapture
 expect remote cargo fmt --all -- --check
+expect 'artifact:sub dir/main' rustc src/main.rs
+expect 'artifact:sub dir/my app' rustc +stable -o 'my app' main.rs
+expect 'artifact:sub dir/main' nix develop -c rustc --edition=2024 main.rs
+expect remote rustup run stable rustc --emit=metadata lib.rs
+expect local rustc -vV
+expect local rustc --print sysroot
+expect local rustc -o /tmp/demo main.rs
+expect local rustc -
+CARGO_CRATE_NAME=demo expect local rustc --crate-name demo src/lib.rs
+expect local make dev
+expect local make cli-run
+expect local cargo run --bin demo
+cd ..
+expect artifact:demo rustc demo.rs
+cd "sub dir"
 expect remote nix develop -c cargo test -- --format json
 expect remote go test -json ./...
 expect remote nix flake check
