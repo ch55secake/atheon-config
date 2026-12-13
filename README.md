@@ -150,7 +150,8 @@ on `PATH` in opted-in worktrees. That covers commands launched via `env`,
 `command`, and shell scripts that inherit the path. For example:
 
 * Make, Just and Task targets such as `make -j4 test-race` and `just build-cli`
-* Go and Rust commands such as `go vet ./...` and `cargo +stable clippy`
+* Go and Rust commands such as `go vet ./...`, `cargo +stable clippy` and
+  `rustc src/main.rs -o demo`
 * JavaScript and Python tools such as `pnpm --filter web run build`,
   `npm run test:unit`, `uv run pytest` and `python3 -m unittest`
 * Swift, Xcode, CMake and Nix builds, including `nix develop -c make check`
@@ -171,6 +172,13 @@ directly to the agent without a local retry. Interactive terminals, editing
 commands such as `cargo fmt` and `ruff check --fix`, dependency installs and
 watch modes stay local. Use `nova run -- ./scripts/verify.sh` explicitly for
 custom entry points, absolute tool paths or scripts that replace `PATH`.
+
+Standalone `rustc` builds retrieve simple binaries and relative `-o` outputs.
+Use `nova.toml` artifact rules for other output layouts. Compiler queries,
+stdin, absolute paths and Cargo-managed compiler children stay local to the
+invoking toolchain. For Caelum, Zsh sets `CAELUM_DEV_BUILDER=nova` so `make dev`
+and `make cli-run` build remotely and launch locally even in interactive shells.
+Use `CAELUM_DEV_BUILDER=local make dev` for a local build.
 
 ## macOS configuration
 

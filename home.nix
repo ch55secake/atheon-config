@@ -7,7 +7,7 @@ let
     install -m755 ${./config/nova.zsh} "$out/route"
     for tool in \
       make gmake just task nix spock \
-      go golangci-lint staticcheck cargo rustup \
+      go golangci-lint staticcheck cargo rustup rustc \
       swift xcodebuild cmake ctest ninja \
       npm npx pnpm yarn bun bunx tsc eslint jest vitest next vite \
       python python3 uv poetry pytest ruff mypy; do
@@ -168,6 +168,7 @@ in
   programs.zsh = {
     enable = true;
     envExtra = ''
+      export CAELUM_DEV_BUILDER="''${CAELUM_DEV_BUILDER:-nova}"
       # Child shells and scripts inherit the agent's tool lookup path.
       if [[ ! -o interactive && -n ''${ZSH_EXECUTION_STRING-} &&
             ( -n ''${OPENCODE_SESSION_ID-} || -n ''${CODEX_THREAD_ID-} ) ]]; then

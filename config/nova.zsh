@@ -4,6 +4,35 @@
 tool=${0:t}
 path=("${(@)path:#${0:h}}")
 typeset -a output_flags
+typeset rust_output
+
+# Cargo owns its compiler subprocesses and must see all intermediate files.
+# For standalone binaries, retrieve the output relative to the caller's cwd.
+rust_compile() {
+  [[ -z ${CARGO_CRATE_NAME-} && -z ${CARGO_PKG_NAME-} ]] || return 1
+  local source='' output='' simple=1
+  while (( $# )); do
+    case $1 in
+      -V*|-vV|--version|--print|--print=*|--explain|--explain=*|-|/*) return 1 ;;
+      -o)
+        (( $# > 1 )) || return 1
+        shift
+        output=$1 ;;
+      -o?*) output=${1#-o} ;;
+      +*|--edition=*|--test|-O|-g) ;;
+      *.rs) source=$1 ;;
+      *) simple=0 ;;
+    esac
+    shift
+  done
+  [[ -n $source ]] || return 1
+  if [[ -n $output ]]; then
+    [[ $output != /* && /$output/ != */../* ]] || return 1
+    [[ $output == - ]] || rust_output=$output
+  elif (( simple )); then
+    rust_output=${source:t:r}
+  fi
+}
 
 # Match whole words in project task names: ui-build, test:unit, check_all.
 build_task() {
@@ -33,6 +62,7 @@ build_command() {
   done
 
   case $cmd in
+    rustc) rust_compile "$@"; return ;;
     cmake)
       [[ $1 == --build ]]
       return ;;
@@ -149,6 +179,10 @@ if [[ -n ${OPENCODE_SESSION_ID-} || -n ${CODEX_THREAD_ID-} ]] &&
         break ;;
     esac
   done
+  if [[ -n $rust_output ]]; then
+    prefix=$(git rev-parse --show-prefix) || exit 1
+    output_flags+=(--artifact "$prefix$rust_output")
+  fi
   exec nova run "${output_flags[@]}" -- "$tool" "$@"
 else
   exec "$tool" "$@"
