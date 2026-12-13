@@ -1,8 +1,8 @@
 { buildGoModule, fetchFromGitHub }:
 
 let
-  rev = "276d4d7901f6e6d7337ff73ceb18d7fc5d9cd1dc";
-  version = "1.0.17-dev.276d4d7";
+  rev = "9c2eca468030701ec334902ef40b7bebf4c4e1ed";
+  version = "1.0.18";
 in
 buildGoModule {
   pname = "nova";
