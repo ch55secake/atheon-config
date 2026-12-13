@@ -56,6 +56,12 @@ in
   '';
 
   home.file = {
+    "Library/Application Support/nova/policy.toml".text = ''
+      excluded_hosts = ["gt3rs"]
+
+      [routes]
+      aegis = ["aegis-ts"]
+    '';
     # Silence the macOS login message
     ".hushlogin".text = "";
 
@@ -134,6 +140,9 @@ in
         User = "oscar";
         IdentityFile = "/Users/oscar/.ssh/mac-mini";
         IdentitiesOnly = true;
+        ControlMaster = "auto";
+        ControlPath = "~/.ssh/ctl-%C";
+        ControlPersist = "15s";
 
         SetEnv = {
           TERM = "xterm-256color";

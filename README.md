@@ -141,6 +141,11 @@ checkout. New registrations size concurrency from the builder's CPU and
 memory. Run `nova builders deploy aegis` to see the current limit, or
 `nova builders set aegis --max-jobs auto` to replace an older fixed limit.
 
+Home Manager owns `~/Library/Application Support/nova/policy.toml` separately
+from the mutable registry. It excludes GT3RS and adds `aegis-ts` as a second
+SSH route to Aegis. Connect Tailscale before working away from home. These
+settings require a policy-aware Nova release; 1.0.10 ignores this file.
+
 Opt a Git worktree in with a `nova.toml` at its root. OpenCode and Codex get
 the same [instructions](config/nova.md) to send builds, checks, lint, tests
 and benchmarks through Nova, including project-specific scripts.
