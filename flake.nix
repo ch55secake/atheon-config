@@ -59,10 +59,6 @@
           shell = self.darwinConfigurations.atheon.config.home-manager.users.oscar.programs.zsh;
         in
         {
-          nova-boat = pkgs.runCommandLocal "nova-boat" { } ''
-            ${pkgs.python3}/bin/python3 ${./tests/nova-boat.py} ${./config/nova-boat.py}
-            touch "$out"
-          '';
           nova-routing =
             pkgs.runCommandLocal "nova-routing"
               {

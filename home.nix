@@ -3,7 +3,8 @@
 let
   nova = pkgs.callPackage ./nova.nix { };
   novaBoat = pkgs.writeShellScript "nova-boat" ''
-    exec ${pkgs.python3}/bin/python3 ${./config/nova-boat.py} "$@"
+    export BOAT_BIN="$HOME/.ascii/bin/boat"
+    exec ${pkgs.python3}/bin/python3 ${nova.src}/contrib/providers/boat.py "$@"
   '';
   novaTools = pkgs.runCommandLocal "nova-agent-tools" { } ''
     mkdir -p "$out/bin"
@@ -59,7 +60,6 @@ in
   '';
 
   home.file = {
-    ".ascii/bin/nova-boat".source = novaBoat;
     "Library/Application Support/nova/policy.toml".text = ''
       excluded_hosts = ["gt3rs"]
 
@@ -68,7 +68,10 @@ in
       rake = ["rake-via-aegis"]
 
       [providers.boat]
+      idle_timeout = "2h"
       create = ["${novaBoat}", "create"]
+      check = ["${novaBoat}", "check"]
+      renew = ["${novaBoat}", "renew"]
       destroy = ["${novaBoat}", "destroy"]
     '';
     # Silence the macOS login message

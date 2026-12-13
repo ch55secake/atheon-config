@@ -155,26 +155,25 @@ Sign in with `~/.ascii/bin/boat` and explicitly request a Linux sandbox:
 ```sh
 nova run --provision boat -- go test ./...
 nova run --provision boat -- cargo test --locked
-nova-boat status
-nova-boat stop
+nova providers status boat
+nova providers stop boat
 ```
 
 The first invocation starts one VM. Subsequent builds on this Mac reuse its
 toolchains, workspaces and caches, including across concurrent Nova sessions.
 The last build to finish resets Boat's lifetime to **two hours**. Idle time
-counts against the plan. `nova-boat stop` deletes the VM immediately unless
+counts against the plan. `nova providers stop boat` deletes the VM immediately unless
 a Nova job is using it. There is no automatic cloud fallback.
 
 Only use this shared builder for mutually trusted projects. Nova sends the
 usual source inventory and Git history to the sandbox.
-The [provider](config/nova-boat.py) uses the default machine with stored
+Nova's Boat adapter uses the default machine with stored
 environment credentials, monitoring and snapshots disabled. It needs outbound
 IPv4 access to `api.ipify.org` to restrict inbound connections to this client's
 address. It uses a per-VM SSH key and pins the host key through Boat's API.
 After expiry, the next request removes stale keys and starts a new VM.
-Boat enforces the lifetime even if the laptop disconnects. Builds that
-outlast the remaining VM lifetime can be interrupted; the provider refreshes
-it before starting a job if less than an hour remains.
+Nova renews the lease during long builds. Boat enforces the lifetime even
+if the laptop disconnects.
 
 ### Agent routing
 
