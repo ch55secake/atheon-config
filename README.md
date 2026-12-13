@@ -142,9 +142,40 @@ memory. Run `nova builders deploy aegis` to see the current limit, or
 `nova builders set aegis --max-jobs auto` to replace an older fixed limit.
 
 Home Manager owns `~/Library/Application Support/nova/policy.toml` separately
-from the mutable registry. It excludes GT3RS and adds `aegis-ts` as a second
-SSH route to Aegis. Connect Tailscale before working away from home. These
-settings require a policy-aware Nova release; 1.0.10 ignores this file.
+from the mutable registry. It excludes GT3RS. Connect Tailscale before working
+away from home. Nova tries the LAN first, then `aegis-ts` for Aegis and
+`rake-via-aegis` for Rake. The latter uses Aegis as an SSH jump host, so
+both travel routes require Aegis online. The same host keys are checked on
+both paths. `nova builders show NAME` lists alternate routes.
+
+### Warm Boat builder
+
+Sign in with `~/.ascii/bin/boat` and explicitly request a Linux sandbox:
+
+```sh
+nova run --provision boat -- go test ./...
+nova run --provision boat -- cargo test --locked
+nova providers status boat
+nova providers stop boat
+```
+
+The first invocation starts one VM. Subsequent builds on this Mac reuse its
+toolchains, workspaces and caches, including across concurrent Nova sessions.
+The last build to finish resets Boat's lifetime to **two hours**. Idle time
+counts against the plan. `nova providers stop boat` deletes the VM immediately unless
+a Nova job is using it. There is no automatic cloud fallback.
+
+Only use this shared builder for mutually trusted projects. Nova sends the
+usual source inventory and Git history to the sandbox.
+Nova's Boat adapter uses the default machine with stored
+environment credentials, monitoring and snapshots disabled. It needs outbound
+IPv4 access to `api.ipify.org` to restrict inbound connections to this client's
+address. It uses a per-VM SSH key and pins the host key through Boat's API.
+After expiry, the next request removes stale keys and starts a new VM.
+Nova renews the lease during long builds. Boat enforces the lifetime even
+if the laptop disconnects.
+
+### Agent routing
 
 Opt a Git worktree in with a `nova.toml` at its root. OpenCode and Codex get
 the same [instructions](config/nova.md) to send builds, checks, lint, tests
