@@ -156,6 +156,12 @@ on `PATH` in opted-in worktrees. That covers commands launched via `env`,
 * Swift, Xcode, CMake and Nix builds, including `nix develop -c make check`
   and `nix flake check` (use `--no-build` for local evaluation)
 
+The wrappers request compact output for ordinary Cargo builds, checks, tests
+and Clippy, and common Make targets such as `check` and `build`, including
+inside `nix develop`. They preserve explicit JSON, test listings and verbose
+output. Use `nova history logs ID` to replay both streams, or invoke
+`nova run -- command ...` directly when piping or saving complete output.
+
 Nova receives the outer command and its arguments intact. A failure returns
 directly to the agent without a local retry. Interactive terminals, editing
 commands such as `cargo fmt` and `ruff check --fix`, dependency installs and
