@@ -59,6 +59,7 @@ in
   '';
 
   home.file = {
+    ".ascii/bin/nova-boat".source = novaBoat;
     "Library/Application Support/nova/policy.toml".text = ''
       excluded_hosts = ["gt3rs"]
 

@@ -148,26 +148,33 @@ away from home. Nova tries the LAN first, then `aegis-ts` for Aegis and
 both travel routes require Aegis online. The same host keys are checked on
 both paths. `nova builders show NAME` lists alternate routes.
 
-### Temporary Boat builds
+### Warm Boat builder
 
 Sign in with `~/.ascii/bin/boat` and explicitly request a Linux sandbox:
 
 ```sh
 nova run --provision boat -- go test ./...
 nova run --provision boat -- cargo test --locked
+nova-boat status
+nova-boat stop
 ```
 
-Each invocation uses Boat account time and sends the usual Nova source
-inventory and Git history to the sandbox. There is no automatic cloud fallback.
+The first invocation starts one VM. Subsequent builds on this Mac reuse its
+toolchains, workspaces and caches, including across concurrent Nova sessions.
+The last build to finish resets Boat's lifetime to **two hours**. Idle time
+counts against the plan. `nova-boat stop` deletes the VM immediately unless
+a Nova job is using it. There is no automatic cloud fallback.
+
+Only use this shared builder for mutually trusted projects. Nova sends the
+usual source inventory and Git history to the sandbox.
 The [provider](config/nova-boat.py) uses the default machine with stored
 environment credentials, monitoring and snapshots disabled. It needs outbound
 IPv4 access to `api.ipify.org` to restrict inbound connections to this client's
-address. It uses a per-lease SSH key, pins the host key through Boat's API and
-removes the sandbox and local key directory after the command.
-
-If the client is killed, the VM has a one-hour lifetime. Use `boat list` to
-identify the `nova-…` lease and `boat delete --label nova-lease=LEASE_ID --yes`
-to clean it up early. Remove the matching `~/.ssh/nova-boat/LEASE_ID` directory.
+address. It uses a per-VM SSH key and pins the host key through Boat's API.
+After expiry, the next request removes stale keys and starts a new VM.
+Boat enforces the lifetime even if the laptop disconnects. Builds that
+outlast the remaining VM lifetime can be interrupted; the provider refreshes
+it before starting a job if less than an hour remains.
 
 ### Agent routing
 
