@@ -83,6 +83,7 @@ in
     ];
 
     casks = [
+      "caelum"
       "concerta"
       "ch55secake/tap/helios"
       "vela"
