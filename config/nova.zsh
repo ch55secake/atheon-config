@@ -168,7 +168,7 @@ build_command() {
 # A child script may have changed directory since the agent shell started.
 if [[ -n ${OPENCODE_SESSION_ID-} || -n ${CODEX_THREAD_ID-} ]] &&
    build_command "$tool" "$@" &&
-   root=$(git rev-parse --show-toplevel 2>/dev/null) && [[ -f $root/nova.toml ]]; then
+   @nova@ routing status --quiet; then
   # Keep structured data, test discovery and explicitly verbose output intact.
   # Inspect the whole invocation, including arguments after Cargo's --.
   for arg; do

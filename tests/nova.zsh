@@ -1,6 +1,8 @@
 # Exercise the generated shell and real PATH wrappers without SSH or a builder.
 set -eu
 cd "$NIX_BUILD_TOP"
+export HOME=$PWD
+nova_cli=$1
 # Prevent nix-darwin's /etc/zshenv from replacing the test PATH.
 export __NIX_DARWIN_SET_ENVIRONMENT_DONE=1 ZDOTDIR=$PWD
 unset OPENCODE_SESSION_ID CODEX_THREAD_ID
@@ -39,6 +41,17 @@ expect() {
 
 cd "repo/sub dir"
 export OPENCODE_SESSION_ID=test
+expect local go test ./...
+git -c user.name=Test -c user.email=test@example.org commit --allow-empty -qm base
+git worktree add --detach -q ../../linked HEAD
+"$nova_cli" routing enable
+cd ../../linked
+expect remote go test ./...
+"$nova_cli" routing disable --worktree
+expect local go test ./...
+cd "../repo/sub dir"
+expect remote go test ./...
+"$nova_cli" routing disable
 expect local go test ./...
 touch ../nova.toml
 expect remote make -j4 test-race
