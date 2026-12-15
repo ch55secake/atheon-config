@@ -7,17 +7,7 @@ let
     exec ${pkgs.python3}/bin/python3 ${nova.src}/contrib/providers/boat.py "$@"
   '';
   novaTools = pkgs.runCommandLocal "nova-agent-tools" { } ''
-    mkdir -p "$out/bin"
-    install -m755 ${./config/nova.zsh} "$out/route"
-    substituteInPlace "$out/route" --replace-fail '@nova@' '${nova}/bin/nova'
-    for tool in \
-      make gmake just task nix spock \
-      go golangci-lint staticcheck cargo rustup rustc \
-      swift xcodebuild cmake ctest ninja \
-      npm npx pnpm yarn bun bunx tsc eslint jest vitest next vite \
-      python python3 uv poetry pytest ruff mypy; do
-      ln -s ../route "$out/bin/$tool"
-    done
+    ${nova}/bin/nova integrate agents --dir "$out"
   '';
   spock = pkgs.stdenvNoCC.mkDerivation {
     pname = "spock";
@@ -204,22 +194,7 @@ in
     enable = true;
     envExtra = ''
       export CAELUM_DEV_BUILDER="''${CAELUM_DEV_BUILDER:-nova}"
-      # Child shells and scripts inherit the agent's tool lookup path.
-      if [[ ! -o interactive && -n ''${ZSH_EXECUTION_STRING-} &&
-            ( -n ''${OPENCODE_SESSION_ID-} || -n ''${CODEX_THREAD_ID-} ) ]]; then
-        _nova_agent_path() {
-          local dir=''${PWD:A} bin=${novaTools}/bin
-          path=("''${(@)path:#$bin}")
-          while [[ $dir != / && ! -e $dir/.git ]]; do dir=''${dir:h}; done
-          if [[ -e $dir/.git ]] && ${nova}/bin/nova routing status --quiet; then
-            path=("$bin" "''${path[@]}")
-          fi
-        }
-        chpwd_functions+=(_nova_agent_path)
-        _nova_agent_path
-      elif [[ -o interactive ]]; then
-        path=("''${(@)path:#${novaTools}/bin}")
-      fi
+      source ${novaTools}/init.zsh
     '';
 
     shellAliases = {

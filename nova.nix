@@ -1,8 +1,8 @@
 { buildGoModule, fetchFromGitHub }:
 
 let
-  rev = "ae6ecc175099b3b5a0019821b27d192613f545e5";
-  version = "1.0.18-dev.ae6ecc1";
+  rev = "6148caffd67d07674a1ac807fe6f4470e4c32306";
+  version = "1.0.18-dev.6148caf";
 in
 buildGoModule {
   pname = "nova";
@@ -12,7 +12,7 @@ buildGoModule {
     owner = "ch55secake";
     repo = "nova";
     inherit rev;
-    hash = "sha256-Y30kUflYoUsfALMPJ0A7VxiVPVqc75s1ozokh4BYDUU=";
+    hash = "sha256-VKSNKYWTzTnQhCoAlzUTL+e9a89vAgjG1ptdDquNglk=";
   };
   vendorHash = "sha256-Z65Db6LyBBD0KF/7tO0HY3G68yxjIJKFlwsptNj06hg=";
 

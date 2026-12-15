@@ -185,38 +185,11 @@ OpenCode and Codex get
 the same [instructions](config/nova.md) to send builds, checks, lint, tests
 and benchmarks through Nova, including project-specific scripts.
 
-Their non-interactive Zsh command shells also put [Nova wrappers](config/nova.zsh)
-on `PATH` in opted-in worktrees. That covers commands launched via `env`,
-`command`, and shell scripts that inherit the path. For example:
+Home Manager generates [Nova's agent integration](https://github.com/ch55secake/nova/blob/main/docs/configuration.md#agent-integration)
+with `nova integrate agents --dir` and sources its Zsh hook. No manual
+installation or editing of `.zshenv` is needed.
 
-* Make, Just and Task targets such as `make -j4 test-race` and `just build-cli`
-* Go and Rust commands such as `go vet ./...`, `cargo +stable clippy` and
-  `rustc src/main.rs -o demo`
-* JavaScript and Python tools such as `pnpm --filter web run build`,
-  `npm run test:unit`, `uv run pytest` and `python3 -m unittest`
-* Swift, Xcode, CMake and Nix builds, including `nix develop -c make check`
-  and `nix flake check` (use `--no-build` for local evaluation)
-
-Agents leave builder selection to Nova unless you explicitly request a
-builder or OS. This lets queued commands use the first available compatible
-builder. Artifact retrieval still follows Nova's builder rules.
-
-The wrappers request compact output for ordinary Cargo builds, checks, tests
-and Clippy, and common Make targets such as `check` and `build`, including
-inside `nix develop`. They preserve explicit JSON, test listings and verbose
-output. Use `nova history logs ID` to replay both streams, or invoke
-`nova run -- command ...` directly when piping or saving complete output.
-
-Nova receives the outer command and its arguments intact. A failure returns
-directly to the agent without a local retry. Interactive terminals, editing
-commands such as `cargo fmt` and `ruff check --fix`, dependency installs and
-watch modes stay local. Use `nova run -- ./scripts/verify.sh` explicitly for
-custom entry points, absolute tool paths or scripts that replace `PATH`.
-
-Standalone `rustc` builds retrieve simple binaries and relative `-o` outputs.
-Use `nova.toml` artifact rules for other output layouts. Compiler queries,
-stdin, absolute paths and Cargo-managed compiler children stay local to the
-invoking toolchain. For Caelum, Zsh sets `CAELUM_DEV_BUILDER=nova` so `make dev`
+For Caelum, Zsh sets `CAELUM_DEV_BUILDER=nova` so `make dev`
 and `make cli-run` build remotely and launch locally even in interactive shells.
 Use `CAELUM_DEV_BUILDER=local make dev` for a local build.
 
