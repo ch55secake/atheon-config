@@ -54,6 +54,10 @@ in
     "Library/Application Support/nova/policy.toml".text = ''
       excluded_hosts = ["gt3rs"]
 
+      [storage.aegis]
+      max_workspace_gib = 100
+      min_free_gib = 25
+
       [routes]
       aegis = ["aegis-ts"]
       rake = ["rake-via-aegis"]

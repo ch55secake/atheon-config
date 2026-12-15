@@ -148,6 +148,10 @@ away from home. Nova tries the LAN first, then `aegis-ts` for Aegis and
 both travel routes require Aegis online. The same host keys are checked on
 both paths. `nova builders show NAME` lists alternate routes.
 
+Aegis targets 100 GiB for Nova workspaces and requires 25 GiB free before
+admitting builds. Check `nova storage -b aegis` or preview oldest-first
+cleanup with `nova gc -b aegis`. Add `--apply` to enforce the limits now.
+
 ### Warm Boat builder
 
 Sign in with `~/.ascii/bin/boat` and explicitly request a Linux sandbox:
