@@ -114,6 +114,14 @@ AeroSpace uses its official Homebrew tap.
 
 OpenCode is installed through its Homebrew tap.
 
+Homebrew installs Tachyon during `just rebuild`. On a new machine, first run
+`brew trust --formula ch55secake/tap/tachyon`. Home Manager links
+`config/tachyon/config.toml` to `~/.config/tachyon/config.toml`.
+
+For automatic release secrets, add two generic passwords in Keychain Access
+with service `tachyon` and accounts `RELEASE_PLEASE_TOKEN` and `HOMEBREW_TAP_TOKEN`.
+Use `tachyon new example --no-secrets` to skip provisioning.
+
 ## Agent builds
 
 Homebrew installs [Nova](https://github.com/ch55secake/nova) during `just rebuild`.
