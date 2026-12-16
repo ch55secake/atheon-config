@@ -66,6 +66,17 @@ in
       aegis = ["aegis-ts"]
       rake = ["rake-via-aegis"]
 
+      [autoscaling]
+      enabled = true
+      observe_only = false
+      provider = "boat"
+      platform = "linux/amd64"
+      min_queued = 2
+      pressure_duration = "15s"
+      max_wait = "45s"
+      max_instances = 1
+      max_starts_per_day = 5
+
       [providers.boat]
       idle_timeout = "2h"
       create = ["${novaBoat}", "create"]
