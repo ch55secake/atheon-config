@@ -1,0 +1,20 @@
+owner = "ch55secake"
+visibility = "public"
+profile = "rust"
+
+[github]
+allow_update_branch = true
+allow_auto_merge = true
+delete_branch_on_merge = true
+has_wiki = false
+has_projects = false
+
+[protection]
+approvals = 0
+require_conversation_resolution = true
+require_up_to_date = true
+
+[secrets]
+automatic = true
+release_please = "keychain"
+homebrew_tap = "keychain"

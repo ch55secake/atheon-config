@@ -290,6 +290,7 @@ in
     "opencode/skills/simplify/SKILL.md".source = ./config/opencode/skills/simplify/SKILL.md;
     "opencode/skills/swarm/SKILL.md".source = ./config/opencode/skills/swarm/SKILL.md;
     "helix/config.toml".source = ./config/helix/config.toml;
+    "tachyon/config.toml".source = ./config/tachyon/config.toml;
     "ascii/boat.zsh".source = ./config/boat.zsh;
   };
 
