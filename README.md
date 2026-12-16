@@ -177,7 +177,16 @@ The first invocation starts one VM. Subsequent builds on this Mac reuse its
 toolchains, workspaces and caches, including across concurrent Nova sessions.
 The last build to finish resets Boat's lifetime to **two hours**. Idle time
 counts against the plan. `nova providers stop boat` deletes the VM immediately unless
-a Nova job is using it. There is no automatic cloud fallback.
+a Nova job is using it.
+
+When Aegis and Rake are saturated, eligible runs can use the shared Linux
+Boat VM. Nova tries warm capacity first, then starts a VM after two jobs
+wait 15 seconds or one waits 45 seconds. Short workloads can defer a cold
+start. The local limit is five automatic attempts per UTC day. Pins, artifact
+retrieval and macOS requirements bypass overflow. For private projects set
+`enabled = false` under `[autoscaling]` in `nova.toml` to prevent automatic
+source uploads to Boat. Use `nova stats --autoscaling --since 24h` to inspect
+usage or set `observe_only = true` in the Home Manager policy to measure only.
 
 Only use this shared builder for mutually trusted projects. Nova sends the
 usual source inventory and Git history to the sandbox.
