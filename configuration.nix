@@ -71,6 +71,7 @@ in
 
     brews = [
       "anomalyco/tap/opencode-v2"
+      "ch55secake/tap/nova"
       "btop"
       "bat"
       "gh"
