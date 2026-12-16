@@ -14,6 +14,14 @@ approvals = 0
 require_conversation_resolution = true
 require_up_to_date = true
 
+[integrations]
+nova = true
+izanami = true
+
+[homebrew]
+enabled = true
+tap = "ch55secake/homebrew-tap"
+
 [secrets]
 automatic = true
 release_please = "keychain"
