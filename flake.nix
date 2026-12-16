@@ -69,7 +69,7 @@
               }
               ''
                 ln -s ${pkgs.writeText "zshenv" shell.envExtra} .zshenv
-                zsh -f ${./tests/nova.zsh}
+                zsh -f ${./tests/nova.zsh} ${self.packages.${system}.nova}/bin/nova
                 touch "$out"
               '';
         }

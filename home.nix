@@ -9,6 +9,7 @@ let
   novaTools = pkgs.runCommandLocal "nova-agent-tools" { } ''
     mkdir -p "$out/bin"
     install -m755 ${./config/nova.zsh} "$out/route"
+    substituteInPlace "$out/route" --replace-fail '@nova@' '${nova}/bin/nova'
     for tool in \
       make gmake just task nix spock \
       go golangci-lint staticcheck cargo rustup rustc \
@@ -210,7 +211,7 @@ in
           local dir=''${PWD:A} bin=${novaTools}/bin
           path=("''${(@)path:#$bin}")
           while [[ $dir != / && ! -e $dir/.git ]]; do dir=''${dir:h}; done
-          if [[ -f $dir/nova.toml && -e $dir/.git ]]; then
+          if [[ -e $dir/.git ]] && ${nova}/bin/nova routing status --quiet; then
             path=("$bin" "''${path[@]}")
           fi
         }

@@ -177,7 +177,11 @@ if the laptop disconnects.
 
 ### Agent routing
 
-Opt a Git worktree in with a `nova.toml` at its root. OpenCode and Codex get
+Run `nova routing enable` to opt in a repository and all its linked worktrees.
+`nova routing status` explains the effective setting. A root `nova.toml` also
+opts in its own checkout. `nova routing disable --worktree` overrides both.
+Only the current checkout supplies sync exclusions and artifact mappings.
+OpenCode and Codex get
 the same [instructions](config/nova.md) to send builds, checks, lint, tests
 and benchmarks through Nova, including project-specific scripts.
 
