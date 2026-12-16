@@ -69,7 +69,12 @@
               }
               ''
                 ln -s ${pkgs.writeText "zshenv" shell.envExtra} .zshenv
-                zsh -f ${./tests/nova.zsh} ${self.packages.${system}.nova}/bin/nova
+                export HOME=$PWD ZDOTDIR=$PWD __NIX_DARWIN_SET_ENVIRONMENT_DONE=1
+                git init -q repo
+                cd repo
+                touch nova.toml
+                OPENCODE_SESSION_ID=test zsh -c '[[ -n $NOVA_AGENT_BIN && $(command -v cargo) == "$NOVA_AGENT_BIN/cargo" ]]'
+                zsh -c '[[ -z $NOVA_AGENT_BIN ]]'
                 touch "$out"
               '';
         }
