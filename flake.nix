@@ -22,7 +22,6 @@
 
   outputs =
     inputs@{
-      self,
       nixpkgs,
       nix-darwin,
       home-manager,
@@ -47,38 +46,6 @@
           }
         ];
       };
-
-      packages = nixpkgs.lib.genAttrs systems (system: {
-        nova = nixpkgs.legacyPackages.${system}.callPackage ./nova.nix { };
-      });
-
-      checks = nixpkgs.lib.genAttrs systems (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-          shell = self.darwinConfigurations.atheon.config.home-manager.users.oscar.programs.zsh;
-        in
-        {
-          nova-routing =
-            pkgs.runCommandLocal "nova-routing"
-              {
-                nativeBuildInputs = [
-                  pkgs.gitMinimal
-                  pkgs.zsh
-                ];
-              }
-              ''
-                ln -s ${pkgs.writeText "zshenv" shell.envExtra} .zshenv
-                export HOME=$PWD ZDOTDIR=$PWD __NIX_DARWIN_SET_ENVIRONMENT_DONE=1
-                git init -q repo
-                cd repo
-                touch nova.toml
-                OPENCODE_SESSION_ID=test zsh -c '[[ -n $NOVA_AGENT_BIN && $(command -v cargo) == "$NOVA_AGENT_BIN/cargo" ]]'
-                zsh -c '[[ -z $NOVA_AGENT_BIN ]]'
-                touch "$out"
-              '';
-        }
-      );
 
       apps = nixpkgs.lib.genAttrs systems (system: {
         scan = network-tools.apps.${system}.scan;

@@ -1,13 +1,10 @@
 { pkgs, lib, ... }:
 
 let
-  nova = pkgs.callPackage ./nova.nix { };
+  nova = "/opt/homebrew/opt/nova";
   novaBoat = pkgs.writeShellScript "nova-boat" ''
     export BOAT_BIN="$HOME/.ascii/bin/boat"
-    exec ${pkgs.python3}/bin/python3 ${nova.src}/contrib/providers/boat.py "$@"
-  '';
-  novaTools = pkgs.runCommandLocal "nova-agent-tools" { } ''
-    ${nova}/bin/nova integrate agents --dir "$out"
+    exec ${pkgs.python3}/bin/python3 ${nova}/libexec/boat.py "$@"
   '';
   spock = pkgs.stdenvNoCC.mkDerivation {
     pname = "spock";
@@ -35,7 +32,6 @@ in
     just
     go
     gopls
-    nova
     python3
     uv
     spock
@@ -43,10 +39,18 @@ in
 
   # Bootstrap only: `nova builders` owns the mutable registry after first use.
   home.activation.nova = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ ! -e "$HOME/Library/Application Support/nova/config.toml" ]; then
-      run ${nova}/bin/nova builders add aegis
-      run ${nova}/bin/nova builders add rake --fallback aegis
-      run ${nova}/bin/nova builders set aegis --fallback rake
+    registry="$HOME/Library/Application Support/nova/config.toml"
+    if [ ! -e "$registry" ]; then
+      run mkdir -p "$(dirname "$registry")"
+      run install -m 600 ${pkgs.writeText "nova-builders.toml" ''
+        default_builder = "aegis"
+        [builders.aegis]
+        host = "aegis"
+        fallback = "rake"
+        [builders.rake]
+        host = "rake"
+        fallback = "aegis"
+      ''} "$registry"
     fi
   '';
 
@@ -198,7 +202,9 @@ in
     enable = true;
     envExtra = ''
       export CAELUM_DEV_BUILDER="''${CAELUM_DEV_BUILDER:-nova}"
-      source ${novaTools}/init.zsh
+      if [[ -r ${nova}/libexec/agents/init.zsh ]]; then
+        source ${nova}/libexec/agents/init.zsh
+      fi
     '';
 
     shellAliases = {

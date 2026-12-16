@@ -116,7 +116,9 @@ OpenCode is installed through its Homebrew tap.
 
 ## Agent builds
 
-Home Manager installs [Nova](https://github.com/ch55secake/nova) and registers
+Homebrew installs [Nova](https://github.com/ch55secake/nova) during `just rebuild`.
+On a new machine, run `brew trust --formula ch55secake/tap/nova` first.
+Use `brew upgrade ch55secake/tap/nova` between rebuilds. Home Manager registers
 `aegis` (the default) and `rake` as each other's fallback on first use. An
 existing Nova registry takes precedence. `nova doctor -b rake` checks Rake
 and `nova history` shows where commands ran. Both SSH aliases reuse connections
@@ -189,8 +191,8 @@ OpenCode and Codex get
 the same [instructions](config/nova.md) to send builds, checks, lint, tests
 and benchmarks through Nova, including project-specific scripts.
 
-Home Manager generates [Nova's agent integration](https://github.com/ch55secake/nova/blob/main/docs/configuration.md#agent-integration)
-with `nova integrate agents --dir` and sources its Zsh hook. No manual
+The Homebrew formula ships [Nova's agent integration](https://github.com/ch55secake/nova/blob/main/docs/configuration.md#agent-integration)
+and Boat adapter. Home Manager sources the Zsh hook via Homebrew's `opt` path. No manual
 installation or editing of `.zshenv` is needed.
 
 For Caelum, Zsh sets `CAELUM_DEV_BUILDER=nova` so `make dev`
