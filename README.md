@@ -114,6 +114,11 @@ AeroSpace uses its official Homebrew tap.
 
 OpenCode is installed through its Homebrew tap.
 
+Homebrew installs the Caelum desktop app and CLI during `just rebuild`.
+On a new machine, first run `brew trust --formula ch55secake/tap/caelum-cli`.
+With an MCP-capable CLI (0.1.310 or newer), register the running desktop's
+session tools once with `opencode mcp add caelum --global -- /opt/homebrew/bin/caelum mcp`.
+
 Homebrew installs Tachyon during `just rebuild`. On a new machine, first run
 `brew trust --formula ch55secake/tap/tachyon`. Home Manager links
 `config/tachyon/config.toml` to `~/.config/tachyon/config.toml`.
