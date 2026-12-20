@@ -15,6 +15,7 @@ These are the default working preferences for this configuration.
 
 ## Changes and Testing
 
+- Always use lowercase and hyphens (`-`) for GitHub Actions names, never capitals or spaces.
 - Prefer small, focused changes that match the existing project conventions.
 - Test changes thoroughly using the most relevant available checks before reporting them as complete.
 - If tests cannot be run, say so clearly and explain what was checked instead.
