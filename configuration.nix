@@ -74,6 +74,7 @@ in
       "ch55secake/tap/caelum-cli"
       "ch55secake/tap/nova"
       "ch55secake/tap/tachyon"
+      "ch55secake/tap/conflux"
       "btop"
       "bat"
       "gh"
