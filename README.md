@@ -137,6 +137,13 @@ existing Nova registry takes precedence. `nova doctor -b rake` checks Rake
 and `nova history` shows where commands ran. Both SSH aliases reuse connections
 for 15 seconds after the last command.
 
+Home Manager enables Resonance export for future Nova builds in all Git
+repositories on each activation. The project alias defaults to the primary
+checkout name in lowercase. Store the Nova service token in Keychain under
+`ingest.caelurium.dev`, account `nova`. Check with `nova history export status
+--global`. Run `nova history export disable` inside a repository to exclude
+it and its worktrees across rebuilds.
+
 If the preferred builder is full, Nova immediately requests a slot on the
 other one too. The first available builder runs the command. For example,
 `nova --prefer rake go test ./...` tries Rake first, then Aegis. Pin a job
