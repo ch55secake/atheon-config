@@ -144,6 +144,11 @@ checkout name in lowercase. Store the Nova service token in Keychain under
 --global`. Run `nova history export disable` inside a repository to exclude
 it and its worktrees across rebuilds.
 
+Home Manager writes Caelum's project aliases to `~/.caelum/resonance.json`.
+New measured desktop turns in the listed checkouts and linked worktrees
+use the `caelum` Keychain account for `ingest.caelurium.dev`. Edit the list
+in `home.nix`, rebuild and restart Caelum to change the selection.
+
 If the preferred builder is full, Nova immediately requests a slot on the
 other one too. The first available builder runs the command. For example,
 `nova --prefer rake go test ./...` tries Rake first, then Aegis. Pin a job

@@ -61,6 +61,38 @@ in
   '';
 
   home.file = {
+    # Only registered aliases leave the machine. Linked worktrees inherit
+    # the primary checkout's alias; credentials stay in Keychain.
+    ".caelum/resonance.json".text = builtins.toJSON (
+      builtins.listToAttrs (map (name: {
+        name = "/Users/oscar/Projects/${name}";
+        value = name;
+      }) [
+        "apollo"
+        "augur"
+        "boat-cli-rs"
+        "boat-sdk-rs"
+        "caelum"
+        "concerta"
+        "conflux"
+        "dizzy"
+        "evanescent"
+        "glance"
+        "helios"
+        "izanami"
+        "lx"
+        "nova"
+        "orbit"
+        "resonance"
+        "rust-structure"
+        "stardust"
+        "symphony"
+        "tachyon"
+        "vela"
+        "weather-cli"
+      ])
+    );
+
     "Library/Application Support/nova/policy.toml".text = ''
       excluded_hosts = ["gt3rs"]
 
