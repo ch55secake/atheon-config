@@ -52,6 +52,12 @@ in
         fallback = "aegis"
       ''} "$registry"
     fi
+    # Homebrew may not have installed Nova yet on the first activation.
+    if [ -x ${nova}/bin/nova ]; then
+      run ${nova}/bin/nova history export enable --global
+    else
+      echo "Nova missing; rerun activation after Homebrew installs it to enable Resonance export." >&2
+    fi
   '';
 
   home.file = {
