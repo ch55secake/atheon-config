@@ -91,6 +91,7 @@ in
         "vela"
         "weather-cli"
       ])
+      // { execution_project = "resonance"; }
     );
 
     "Library/Application Support/nova/policy.toml".text = ''
