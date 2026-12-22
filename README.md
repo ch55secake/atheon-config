@@ -148,6 +148,9 @@ Home Manager writes Caelum's project aliases to `~/.caelum/resonance.json`.
 New measured desktop turns in the listed checkouts and linked worktrees
 use the `caelum` Keychain account for `ingest.caelurium.dev`. Edit the list
 in `home.nix`, rebuild and restart Caelum to change the selection.
+Only the `resonance` alias opts into v3 token splits and bounded live
+request/tool timings. To stop the pilot, remove `execution_project` from
+`home.nix`, rebuild and restart Caelum.
 
 If the preferred builder is full, Nova immediately requests a slot on the
 other one too. The first available builder runs the command. For example,
