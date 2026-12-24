@@ -99,6 +99,8 @@ in
       "rustrover"
       "vercel"
       "antigravity-cli"
+      "t3-code"
+      "codex"
     ];
 
     onActivation = {
