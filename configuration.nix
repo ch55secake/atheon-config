@@ -75,6 +75,7 @@ in
       "ch55secake/tap/nova"
       "ch55secake/tap/tachyon"
       "ch55secake/tap/conflux"
+      "ch55secake/tap/inforest"
       "btop"
       "bat"
       "gh"

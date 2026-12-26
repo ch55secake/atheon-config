@@ -18,7 +18,6 @@ let
       install -Dm755 spock $out/bin/spock
     '';
   };
-  inforest = pkgs.callPackage ./pkgs/inforest.nix { };
 in
 {
   home.username = "oscar";
@@ -36,7 +35,6 @@ in
     python3
     uv
     spock
-    inforest
   ];
 
   # Bootstrap only: `nova builders` owns the mutable registry after first use.

@@ -47,10 +47,6 @@
         ];
       };
 
-      packages = nixpkgs.lib.genAttrs systems (system: {
-        inforest = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/inforest.nix { };
-      });
-
       apps = nixpkgs.lib.genAttrs systems (system: {
         scan = network-tools.apps.${system}.scan;
       });
