@@ -144,7 +144,8 @@ in
     # Silence the macOS login message
     ".hushlogin".text = "";
 
-    ".agents/skills/inforest/SKILL.md".source = "${agents}/skills/inforest/SKILL.md";
+    # Codex follows linked skill directories, but skips individually linked SKILL.md files.
+    ".agents/skills/inforest".source = "${agents}/skills/inforest";
     ".codex/hooks/inforest.py".source = "${agents}/codex/inforest.py";
     ".codex/AGENTS.md".source = pkgs.concatText "codex-agents.md" [
       ./config/nova.md
