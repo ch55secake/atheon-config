@@ -1,6 +1,14 @@
 { pkgs, lib, ... }:
 
 let
+  # Only the optional adapters are pinned here. Homebrew owns the CLI.
+  forest = pkgs.fetchFromGitHub {
+    owner = "ch55secake";
+    repo = "infinite-forest";
+    rev = "21185fee7502821f0f287299fdccc968a0ab2323";
+    hash = "sha256-2IStJtKuOm65QvsD5jg66q8J+fuB/CbtRY89CJfpCvU=";
+  };
+  agents = "${forest}/integrations";
   nova = "/opt/homebrew/opt/nova";
   novaBoat = pkgs.writeShellScript "nova-boat" ''
     export BOAT_BIN="$HOME/.ascii/bin/boat"
@@ -58,6 +66,16 @@ in
     else
       echo "Nova missing; rerun activation after Homebrew installs it to enable Resonance export." >&2
     fi
+  '';
+
+  # Codex owns its mutable config and hook trust. Merge only our registrations.
+  home.activation.inforest = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    codex=/opt/homebrew/bin/codex
+    if [ -x "$codex" ] && ! "$codex" mcp get inforest --json >/dev/null 2>&1; then
+      run "$codex" mcp add inforest -- /opt/homebrew/bin/inforest mcp
+    fi
+    run ${pkgs.python3}/bin/python3 ${./config/codex/merge-hooks.py} \
+      "$HOME/.codex/hooks.json" ${agents}/codex/hooks.json
   '';
 
   home.file = {
@@ -126,7 +144,12 @@ in
     # Silence the macOS login message
     ".hushlogin".text = "";
 
-    ".codex/AGENTS.md".source = ./config/nova.md;
+    ".agents/skills/inforest/SKILL.md".source = "${agents}/skills/inforest/SKILL.md";
+    ".codex/hooks/inforest.py".source = "${agents}/codex/inforest.py";
+    ".codex/AGENTS.md".source = pkgs.concatText "codex-agents.md" [
+      ./config/nova.md
+      "${agents}/AGENTS.md"
+    ];
 
     # SSH keys trusted for Git signature verification
     ".config/git/allowed_signers".text = ''
@@ -333,8 +356,12 @@ in
   xdg.configFile = {
     "ghostty/config".source = ./config/ghostty/config;
     "aerospace/aerospace.toml".source = ./config/aerospace/aerospace.toml;
-    "opencode/AGENTS.md".text =
-      builtins.readFile ./config/opencode/AGENTS.md + "\n" + builtins.readFile ./config/nova.md;
+    "opencode/plugins/inforest.js".source = "${agents}/opencode/inforest.js";
+    "opencode/AGENTS.md".source = pkgs.concatText "opencode-agents.md" [
+      ./config/opencode/AGENTS.md
+      ./config/nova.md
+      "${agents}/AGENTS.md"
+    ];
     "opencode/skills/api-design/SKILL.md".source = ./config/opencode/skills/api-design/SKILL.md;
     "opencode/skills/decisions/SKILL.md".source = ./config/opencode/skills/decisions/SKILL.md;
     "opencode/skills/simplify/SKILL.md".source = ./config/opencode/skills/simplify/SKILL.md;
