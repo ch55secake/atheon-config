@@ -60,6 +60,15 @@ in
     fi
   '';
 
+  home.activation.inforest = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    inforest=/opt/homebrew/bin/inforest
+    if "$inforest" setup --help >/dev/null 2>&1; then
+      run "$inforest" setup --opencode --codex
+    else
+      echo "Run inforest setup after Homebrew installs or upgrades Infinite Forest." >&2
+    fi
+  '';
+
   home.file = {
     # Only registered aliases leave the machine. Linked worktrees inherit
     # the primary checkout's alias; credentials stay in Keychain.
