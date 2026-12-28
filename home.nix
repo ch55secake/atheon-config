@@ -1,14 +1,6 @@
 { pkgs, lib, ... }:
 
 let
-  # Only the optional adapters are pinned here. Homebrew owns the CLI.
-  forest = pkgs.fetchFromGitHub {
-    owner = "ch55secake";
-    repo = "infinite-forest";
-    rev = "21185fee7502821f0f287299fdccc968a0ab2323";
-    hash = "sha256-2IStJtKuOm65QvsD5jg66q8J+fuB/CbtRY89CJfpCvU=";
-  };
-  agents = "${forest}/integrations";
   nova = "/opt/homebrew/opt/nova";
   novaBoat = pkgs.writeShellScript "nova-boat" ''
     export BOAT_BIN="$HOME/.ascii/bin/boat"
@@ -68,14 +60,13 @@ in
     fi
   '';
 
-  # Codex owns its mutable config and hook trust. Merge only our registrations.
   home.activation.inforest = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    codex=/opt/homebrew/bin/codex
-    if [ -x "$codex" ] && ! "$codex" mcp get inforest --json >/dev/null 2>&1; then
-      run "$codex" mcp add inforest -- /opt/homebrew/bin/inforest mcp
+    inforest=/opt/homebrew/bin/inforest
+    if "$inforest" setup --help >/dev/null 2>&1; then
+      run "$inforest" setup --opencode --codex
+    else
+      echo "Run inforest setup after Homebrew installs or upgrades Infinite Forest." >&2
     fi
-    run ${pkgs.python3}/bin/python3 ${./config/codex/merge-hooks.py} \
-      "$HOME/.codex/hooks.json" ${agents}/codex/hooks.json
   '';
 
   home.file = {
@@ -144,13 +135,7 @@ in
     # Silence the macOS login message
     ".hushlogin".text = "";
 
-    # Codex follows linked skill directories, but skips individually linked SKILL.md files.
-    ".agents/skills/inforest".source = "${agents}/skills/inforest";
-    ".codex/hooks/inforest.py".source = "${agents}/codex/inforest.py";
-    ".codex/AGENTS.md".source = pkgs.concatText "codex-agents.md" [
-      ./config/nova.md
-      "${agents}/AGENTS.md"
-    ];
+    ".codex/AGENTS.md".source = ./config/nova.md;
 
     # SSH keys trusted for Git signature verification
     ".config/git/allowed_signers".text = ''
@@ -357,12 +342,8 @@ in
   xdg.configFile = {
     "ghostty/config".source = ./config/ghostty/config;
     "aerospace/aerospace.toml".source = ./config/aerospace/aerospace.toml;
-    "opencode/plugins/inforest.js".source = "${agents}/opencode/inforest.js";
-    "opencode/AGENTS.md".source = pkgs.concatText "opencode-agents.md" [
-      ./config/opencode/AGENTS.md
-      ./config/nova.md
-      "${agents}/AGENTS.md"
-    ];
+    "opencode/AGENTS.md".text =
+      builtins.readFile ./config/opencode/AGENTS.md + "\n" + builtins.readFile ./config/nova.md;
     "opencode/skills/api-design/SKILL.md".source = ./config/opencode/skills/api-design/SKILL.md;
     "opencode/skills/decisions/SKILL.md".source = ./config/opencode/skills/decisions/SKILL.md;
     "opencode/skills/simplify/SKILL.md".source = ./config/opencode/skills/simplify/SKILL.md;
