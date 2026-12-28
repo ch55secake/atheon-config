@@ -226,6 +226,11 @@ if the laptop disconnects.
 
 ### Agent routing
 
+Home Manager checks for `inforest setup` before removing old integration
+links. If the check fails, update `ch55secake/tap/inforest` to 0.1.15 or
+newer and repeat the switch. After setup, review the Codex hooks with
+`/hooks`.
+
 Run `nova routing enable` to opt in a repository and all its linked worktrees.
 `nova routing status` explains the effective setting. A root `nova.toml` also
 opts in its own checkout. `nova routing disable --worktree` overrides both.
