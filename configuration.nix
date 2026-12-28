@@ -57,11 +57,11 @@ in
   ];
 
   programs.zsh.enable = true;
-  programs.zsh.enableCompletion = true;
+  # Home Manager runs compinit after collecting the user's completions.
+  programs.zsh.enableGlobalCompInit = false;
 
   homebrew = {
     enable = true;
-    enableZshIntegration = true;
 
     taps = [
       "anomalyco/tap"
@@ -81,7 +81,6 @@ in
       "gh"
       "herdr"
       "hx"
-      "fzf"
       "nixfmt"
       "kubectl"
       "ansible"

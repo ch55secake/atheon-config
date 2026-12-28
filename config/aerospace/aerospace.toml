@@ -50,9 +50,7 @@ automatically-unhide-macos-hidden-apps = false
 # even when they are invisible.
 # This config option is only available since 'config-version = 2'
 # Fallback value (if you omit the key): persistent-workspaces = []
-persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B",
-                         "C", "D", "E", "F", "G", "I", "M", "N", "O", "P", "Q",
-                         "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
 
 # A callback that runs every time binding mode changes
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
@@ -125,7 +123,7 @@ run = 'layout floating'
     # alt-enter = '''exec-and-forget osascript -e \
     # 'tell application "Terminal" to tell (do script) to activate' '''
     alt-enter = 'exec-and-forget open -n /Applications/Ghostty.app'
-    alt-b = 'exec-and-forget open /Applications/Brave Browser.app'
+    alt-b = 'exec-and-forget open -a "Brave Browser"'
     alt-g = 'exec-and-forget open /Applications/GoLand.app'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#layout

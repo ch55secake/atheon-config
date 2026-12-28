@@ -1,23 +1,13 @@
-{ pkgs, lib, ... }:
+{ osConfig, pkgs, lib, ... }:
 
 let
-  nova = "/opt/homebrew/opt/nova";
+  brew = osConfig.homebrew.prefix;
+  nova = "${brew}/opt/nova";
   novaBoat = pkgs.writeShellScript "nova-boat" ''
     export BOAT_BIN="$HOME/.ascii/bin/boat"
     exec ${pkgs.python3}/bin/python3 ${nova}/libexec/boat.py "$@"
   '';
-  spock = pkgs.stdenvNoCC.mkDerivation {
-    pname = "spock";
-    version = "0.13.0";
-    src = pkgs.fetchurl {
-      url = "https://github.com/leostera/spock/releases/download/v0.13.0/spock-aarch64-apple-darwin.tar.gz";
-      sha256 = "f3f295a930289638637a91cd6870f14bbe94c718957e8858905cc8a118b4f147";
-    };
-    sourceRoot = ".";
-    installPhase = ''
-      install -Dm755 spock $out/bin/spock
-    '';
-  };
+  spock = pkgs.callPackage ./pkgs/spock.nix { };
 in
 {
   home.username = "oscar";
@@ -260,6 +250,12 @@ in
   programs.zsh = {
     enable = true;
     envExtra = ''
+      # Keep Brew completions and manpages, but give Nix tools priority in every shell.
+      if [[ -o interactive ]]; then
+        eval "$(${brew}/bin/brew shellenv zsh)"
+      fi
+      path=("''${(@)path:#${brew}/(bin|sbin)}" ${brew}/bin ${brew}/sbin)
+
       export CAELUM_DEV_BUILDER="''${CAELUM_DEV_BUILDER:-nova}"
       if [[ -r ${nova}/libexec/agents/init.zsh ]]; then
         source ${nova}/libexec/agents/init.zsh
@@ -267,7 +263,7 @@ in
     '';
 
     shellAliases = {
-      rebuild = "sudo nix run github:nix-darwin/nix-darwin#darwin-rebuild -- switch --flake ~/Projects/atheon-config";
+      rebuild = "just --justfile ~/Projects/atheon-config/justfile rebuild";
 
       # Navigation
       ".." = "cd ..";
@@ -285,7 +281,7 @@ in
 
       nr = "nix run";
       netscan = "nix run ~/Projects/atheon-config#scan --";
-      update = "cd ~/Projects/atheon-config && nix flake update && rebuild";
+      update = "just --justfile ~/Projects/atheon-config/justfile upgrade";
 
       reload = "exec zsh";
 
@@ -352,6 +348,4 @@ in
     "tachyon/config.toml".source = ./config/tachyon/config.toml;
     "ascii/boat.zsh".source = ./config/boat.zsh;
   };
-
-  programs.home-manager.enable = true;
 }
