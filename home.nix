@@ -1,4 +1,4 @@
-{ osConfig, pkgs, lib, ... }:
+{ pkgs, lib, ... }:
 
 let
   nova = "/opt/homebrew/opt/nova";
@@ -60,16 +60,13 @@ in
     fi
   '';
 
-  # Keep the previous generation's hooks, plugin and skill until setup is available.
-  home.activation.checkInforest = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
-    if ! "${osConfig.homebrew.prefix}/bin/inforest" setup --opencode --codex --help >/dev/null 2>&1; then
-      echo "OpenCode and Codex setup requires ch55secake/tap/inforest 0.1.15 or newer." >&2
-      exit 1
-    fi
-  '';
-
   home.activation.inforest = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    run "${osConfig.homebrew.prefix}/bin/inforest" setup --opencode --codex
+    inforest=/opt/homebrew/bin/inforest
+    if "$inforest" setup --help >/dev/null 2>&1; then
+      run "$inforest" setup --opencode --codex
+    else
+      echo "Run inforest setup after Homebrew installs or upgrades Infinite Forest." >&2
+    fi
   '';
 
   home.file = {
