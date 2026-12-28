@@ -11,7 +11,7 @@ check:
 
 # Apply nix-darwin + Home Manager configuration
 rebuild:
-    sudo nix run github:nix-darwin/nix-darwin#darwin-rebuild -- switch --flake .
+    sudo /run/current-system/sw/bin/darwin-rebuild switch --flake .
 
 # Check first, then rebuild
 apply: check rebuild

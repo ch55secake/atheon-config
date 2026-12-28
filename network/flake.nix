@@ -68,6 +68,6 @@
         };
       });
 
-      formatter = each (pkgs: pkgs.nixfmt-rfc-style);
+      formatter = each (pkgs: pkgs.nixfmt);
     };
 }
