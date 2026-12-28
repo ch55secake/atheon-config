@@ -106,6 +106,7 @@ Native applications are managed declaratively through nix-darwin's Homebrew inte
 Current examples include:
 
 * Ghostty
+* Rex (`rex-app`)
 * AeroSpace
 * PyCharm
 * GoLand
@@ -114,13 +115,17 @@ AeroSpace uses its official Homebrew tap.
 
 OpenCode is installed through its Homebrew tap.
 
+Use fully qualified names for third-party casks and formulae. That lets
+nix-darwin grant trust per package and retain it through Brew Bundle cleanup.
+
+To register an existing Rex installation, run
+`brew install --cask --adopt rex-app` in a terminal with App Management access.
+
 Homebrew installs the Caelum desktop app and CLI during `just rebuild`.
-On a new machine, first run `brew trust --formula ch55secake/tap/caelum-cli`.
 With an MCP-capable CLI (0.1.310 or newer), register the running desktop's
 session tools once with `opencode mcp add caelum --global -- /opt/homebrew/bin/caelum mcp`.
 
-Homebrew installs Tachyon during `just rebuild`. On a new machine, first run
-`brew trust --formula ch55secake/tap/tachyon`. Home Manager links
+Homebrew installs Tachyon during `just rebuild`. Home Manager links
 `config/tachyon/config.toml` to `~/.config/tachyon/config.toml`.
 
 For automatic release secrets, add two generic passwords in Keychain Access
@@ -130,7 +135,6 @@ Use `tachyon new example --no-secrets` to skip provisioning.
 ## Agent builds
 
 Homebrew installs [Nova](https://github.com/ch55secake/nova) during `just rebuild`.
-On a new machine, run `brew trust --formula ch55secake/tap/nova` first.
 Use `brew upgrade ch55secake/tap/nova` between rebuilds. Home Manager registers
 `aegis` (the default) and `rake` as each other's fallback on first use. An
 existing Nova registry takes precedence. `nova doctor -b rake` checks Rake
@@ -184,7 +188,9 @@ cleanup with `nova gc -b aegis`. Add `--apply` to enforce the limits now.
 
 ### Warm Boat builder
 
-Sign in with `~/.ascii/bin/boat` and explicitly request a Linux sandbox:
+Install the [Boat CLI](https://docs.boat.dev/quickstart) separately if you
+use this provider. Nova and the shell integration expect `~/.ascii/bin/boat`.
+Sign in with that executable before requesting a Linux sandbox.
 
 ```sh
 nova run --provision boat -- go test ./...
@@ -343,7 +349,8 @@ git push
 
 `flake.lock` is committed so the machine uses known versions of nixpkgs, nix-darwin, and Home Manager.
 
-Updating dependencies is an explicit operation rather than something that happens on every rebuild.
+The lock file pins the Nix inputs. Rebuilds also update Homebrew packages
+and remove undeclared Homebrew installs.
 
 ## Fresh Mac bootstrap
 
@@ -355,9 +362,11 @@ The eventual goal is for provisioning a new Mac to be approximately:
 xcode-select --install
 ```
 
-### 2. Install Determinate Nix
+### 2. Install Determinate Nix and Homebrew
 
 Install Determinate Nix using its official macOS installer.
+Install [Homebrew](https://brew.sh/) at `/opt/homebrew` before the first
+switch. The nix-darwin module requires the `brew` executable.
 
 ### 3. Configure GitHub access
 

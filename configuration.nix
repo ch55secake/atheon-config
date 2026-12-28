@@ -88,11 +88,12 @@ in
     ];
 
     casks = [
-      "caelum"
-      "concerta"
+      "ch55secake/tap/caelum"
+      "ch55secake/tap/concerta"
       "ch55secake/tap/helios"
-      "vela"
+      "ch55secake/tap/vela"
       "ghostty"
+      "rex-app"
       "pycharm"
       "goland"
       "nikitabobko/tap/aerospace"
