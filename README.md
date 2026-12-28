@@ -231,6 +231,9 @@ links. If the check fails, update `ch55secake/tap/inforest` to 0.1.15 or
 newer and repeat the switch. After setup, review the Codex hooks with
 `/hooks`.
 
+Home Manager enables automatic local worktree refills when the installed
+CLI supports them. Run `inforest prewarm --auto status` to check.
+
 Run `nova routing enable` to opt in a repository and all its linked worktrees.
 `nova routing status` explains the effective setting. A root `nova.toml` also
 opts in its own checkout. `nova routing disable --worktree` overrides both.
